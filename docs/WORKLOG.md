@@ -215,3 +215,22 @@ Entry format:
 - Result: scripts/run_cases.py live: c01 PASS, c02 FAIL (missing), c03 FAIL (missing), c04 PASS, c05 PASS, "Total: 3/5", "Score: 60.0%". Holdout not run (data/matching_holdout.csv missing). Offline pytest "220 passed, 14 skipped, 1 warning". Secret scan: only mentions of the word and one fake test string; no real key found outside the excluded env files.
 - Issues: c02/c03 inputs missing; README closest-product TODO; web/.env.local not checked (not read); c03 expected customer C001 but no sender entry for c03; CONTRACT example hold with needs_approval true differs from rules; existing requirements lines unpinned.
 - Next: Sagar/Shreya add c02/c03 inputs and rerun run_cases.py; Shreya fills closest products; browser click-through of the UI; rehearse the demo; submit.
+
+## 2026-12-07 | Claude | PHASE 8
+- Done: wrote data/matching_holdout.csv (15 new queries: 5 en, 5 hi, 5 hinglish; 11 single items, 2 ask, 2 not_found; none copies a catalogue alias or a matching_queries.csv row; Sagar asked for it). Filled the README "Closest existing products" TODO: Bizom WhatsApp Ordering Bot plus the Bizom x SquadStack.ai voice agent (CXOToday, 25 Nov 2026), with links; only claims checked on those two pages. PHASES Phase 8 note updated.
+- Files: data/matching_holdout.csv, README.md, docs/PHASES.md, docs/WORKLOG.md
+- Result: holdout CSV parses with 15 rows (python csv check). holdout_match.py NOT run (needs a live SIE call). run_cases.py NOT rerun with the new c02/c03 inputs.
+- Issues: web calls to bizom.com and cxotoday.com were made for the comparison (Sagar asked for links). One `git status` was run by mistake, against AGENTS.md; nothing was changed. README Results section is now stale (holdout and c02/c03 lines).
+- Next: run scripts/dev/holdout_match.py and scripts/run_cases.py, then update README Results; Shreya reviews the closest-product text.
+
+## 2026-12-07 | Claude | PHASE 8 (test run)
+- Done: ran scripts/run_cases.py (live) with all 5 inputs present (c02.wav, c03.jpg) and scripts/dev/holdout_match.py (live, config values, no tuning) in .venv. No code changed.
+- Result: eval "Total: 3/5, Score: 60.0%": c01 PASS, c04 PASS, c05 PASS. c02 FAIL: Whisper transcript 'मैं आगी बारा वाला बक्सा दे दे।' ('मैगी' heard as 'मैं आगी'); guard_in labelled it 'Controversial', so hold, reason "message failed safety check", no items. c03 FAIL: LightOnOCR-3-4B read the handwritten line 'आटा 5 किलो' as '-311C1 S 19mm1' (only 'Sharma General Stores' correct); a crop of just that line gave '-311015-710001'; no items, reply_language en (expected hi); decision 'ask' matches by accident. Holdout: 12/15 = 80.0% (hinglish 4/5, hi 4/5, en 4/5), 1 wrong confident match: 'Fortune ka tel' -> FOR-01 (expected ask, lexical tie-break). Also 'अमूल मक्खन 100 ग्राम' -> ask (expected not_found) and 'Sundrop peanut butter 100 gram jar' -> ask (expected SUN-100; LUX-100 shares the 100 pack size).
+- Issues: c02 needs a clearer recording; c03 needs a clearer chit (or the OCR model cannot read this handwriting); holdout rows must not be used to tune thresholds.
+- Next: re-record c02 / re-shoot c03 and rerun; update README Results with the final numbers.
+
+## 2026-12-07 | Claude | PHASE 8 (README results)
+- Done: README Results replaced with the 2026-12-07 live eval output and the c02/c03 failure reasons; holdout line filled (12/15, 1 wrong confident match); Limitations updated (holdout, OCR on handwritten Devanagari, voice -> guard block). docs/DEMO_SCRIPT.md header now says c02/c03 were run and failed. PHASES open-box notes updated.
+- Files: README.md, docs/DEMO_SCRIPT.md, docs/PHASES.md, docs/WORKLOG.md
+- Result: docs only; numbers copied from the test-run entry above.
+- Next: Sagar pushes; optionally re-record c02 / re-shoot c03 and re-run.
